@@ -3,6 +3,16 @@
 @implementation SCIUtils
 
 + (BOOL)getBoolPref:(NSString *)key {
+    // FocusLock: these are always ON and can't be switched off
+    static NSSet *forcedOn; static NSSet *forcedOff;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        forcedOn = [NSSet setWithArray:@[@"hide_reels_tab", @"hide_explore_tab", @"hide_explore_grid", @"disable_scrolling_reels",
+                                          @"no_suggested_reels", @"no_suggested_post", @"no_suggested_account", @"hide_trending_searches", @"hide_reels_blend"]];
+        forcedOff = [NSSet setWithArray:@[@"settings_shortcut", @"tweak_settings_app_launch", @"flex_instagram", @"flex_app_start", @"flex_app_launch", @"disable_safe_mode"]];
+    });
+    if ([forcedOn containsObject:key]) return true;
+    if ([forcedOff containsObject:key]) return false;
     if (![key length] || [[NSUserDefaults standardUserDefaults] objectForKey:key] == nil) return false;
 
     return [[NSUserDefaults standardUserDefaults] boolForKey:key];
@@ -90,6 +100,7 @@
     [topMostController() presentViewController:acVC animated:true completion:nil];
 }
 + (void)showSettingsVC:(UIWindow *)window {
+    return; // FocusLock: settings screen disabled
     UIViewController *rootController = [window rootViewController];
     SCISettingsViewController *settingsViewController = [SCISettingsViewController new];
     UINavigationController *navigationController = [[UINavigationController alloc] initWithRootViewController:settingsViewController];
